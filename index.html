@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rahul Singh — AI &amp; Backend Engineer</title>
+<meta name="description" content="Portfolio of Rahul Singh — AI &amp; Backend Engineer. Multi-agent systems, retrieval-augmented generation, and robotics.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230A0B0D'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='40' font-weight='700' fill='%23FFB454' text-anchor='middle'%3ERS%3C/text%3E%3C/svg%3E">
+
+<style>
+  :root{
+    --void: #0A0B0D;
+    --surface: #14161B;
+    --surface-2: #1B1E24;
+    --line: #24262E;
+    --text-hi: #EDEEF2;
+    --text-lo: #8A909C;
+    --text-dim: #565B66;
+    --amber: #FFB454;
+    --amber-dim: rgba(255,180,84,0.35);
+    --amber-glow: rgba(255,180,84,0.12);
+    --font-display: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, "Roboto Mono", monospace;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: var(--font-display);
+    --max-w: 1080px;
+    --edge-pad: clamp(24px, 6vw, 72px);
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  button{ font: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+  body{
+    margin:0;
+    background: var(--void);
+    color: var(--text-hi);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1,h2,h3{ margin:0; font-weight:600; letter-spacing:-0.01em; }
+  p{ margin:0; }
+  a{ color: inherit; text-decoration: none; }
+  ul{ margin:0; padding:0; list-style:none; }
+  section{ position: relative; padding: clamp(72px, 12vw, 140px) var(--edge-pad); scroll-margin-top: 88px; }
+  .wrap{ max-width: var(--max-w); margin: 0 auto; }
+
+  ::selection{ background: var(--amber-dim); color: var(--void); }
+
+  a:focus-visible, button:focus-visible{
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: inline-block;
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px var(--edge-pad);
+    background: linear-gradient(to bottom, rgba(10,11,13,0.92), rgba(10,11,13,0));
+    backdrop-filter: blur(6px);
+  }
+  .nav-logo{
+    font-family: var(--font-mono); font-weight:700; font-size:1rem;
+    border:1px solid var(--line); border-radius:6px; padding:6px 10px;
+    color: var(--text-hi);
+  }
+  .nav-links{ display:flex; gap: clamp(14px,3vw,32px); font-size:0.9rem; color: var(--text-lo); }
+  .nav-links button{ transition: color .2s ease; }
+  .nav-links button:hover{ color: var(--text-hi); }
+  .nav-status{
+    display:flex; align-items:center; gap:8px;
+    font-family: var(--font-mono); font-size:0.78rem; color: var(--text-lo);
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%; background: var(--amber);
+    box-shadow: 0 0 0 0 var(--amber-glow);
+    animation: pulseDot 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseDot{
+    0%,100%{ box-shadow: 0 0 0 0 var(--amber-glow); }
+    50%{ box-shadow: 0 0 0 6px transparent; }
+  }
+  @media (max-width: 640px){
+    .nav-status span.label{ display:none; }
+    .nav-links{ gap:14px; font-size:0.8rem; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height: 100svh;
+    display:flex; align-items:center;
+    padding-top: 120px;
+    overflow: hidden;
+  }
+  .hero-graph{
+    position:absolute; top:0; right:0;
+    width: min(64vw, 780px); height: 100%;
+    opacity: 0.55;
+    pointer-events:none;
+    -webkit-mask-image: linear-gradient(to left, black 30%, transparent 92%);
+    mask-image: linear-gradient(to left, black 30%, transparent 92%);
+  }
+  .hero-graph svg{ width:100%; height:100%; }
+  .graph-edge{
+    fill:none; stroke: var(--line); stroke-width: 1.5;
+  }
+  .graph-edge.loop{ stroke: var(--amber-dim); }
+  .graph-node circle{ fill: var(--surface-2); stroke: var(--text-dim); stroke-width:1.5; }
+  .graph-node.active circle{ fill: var(--amber); stroke: var(--amber); }
+  .graph-node text{
+    font-family: var(--font-mono); font-size: 10px; fill: var(--text-lo);
+    letter-spacing: 0.02em;
+  }
+  .graph-node.pulse circle{ animation: nodePulse 3.2s ease-in-out infinite; }
+
+  @keyframes nodePulse{
+    0%,100%{ opacity: 0.55; }
+    50%{ opacity: 1; }
+  }
+
+  .hero-content{ position:relative; z-index:2; max-width: 720px; }
+  .hero-headline{
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 5.4vw, 4rem);
+    line-height: 1.12;
+    color: var(--text-hi);
+    max-width: 13ch;
+  }
+  .cursor-blink{
+    display:inline-block; color: var(--amber);
+    animation: blink 1.1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .hero-sub{
+    margin-top: 26px;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    color: var(--text-lo);
+    max-width: 46ch;
+  }
+  .hero-cta{ display:flex; gap:16px; margin-top:40px; flex-wrap:wrap; }
+
+  .btn{
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    padding: 13px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{ background: var(--amber); color: var(--void); border-color: var(--amber); font-weight:600; }
+  .btn-primary:hover{ transform: translateY(-2px); }
+  .btn-ghost{ color: var(--text-hi); }
+  .btn-ghost:hover{ border-color: var(--text-lo); }
+
+  .scroll-cue{
+    position:absolute; bottom: 36px; left: var(--edge-pad);
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim);
+    display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue .line{ width:26px; height:1px; background: var(--text-dim); }
+
+  /* ---------- REVEAL ---------- */
+  .reveal{ opacity:0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.is-visible{ opacity:1; transform:none; }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid; grid-template-columns: 1.55fr 1fr; gap: clamp(32px,5vw,80px);
+  }
+  .about-bio{
+    font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+    color: var(--text-hi);
+    max-width: 56ch;
+  }
+  .about-bio strong{ color: var(--amber); font-weight:600; }
+  .facts{ border-left: 1px solid var(--line); padding-left: 28px; }
+  .fact{ margin-bottom: 22px; }
+  .fact:last-child{ margin-bottom:0; }
+  .fact-label{
+    font-family: var(--font-mono); font-size:0.72rem; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing:0.08em; margin-bottom:6px;
+  }
+  .fact-value{ color: var(--text-hi); font-size: 0.98rem; }
+  @media (max-width: 800px){
+    .about-grid{ grid-template-columns: 1fr; }
+    .facts{ border-left:none; border-top:1px solid var(--line); padding-left:0; padding-top:24px; }
+  }
+
+  /* ---------- WORK ---------- */
+  .project{
+    padding: 44px 0;
+    border-top: 1px solid var(--line);
+    display:grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items:center;
+  }
+  .project:last-child{ border-bottom: 1px solid var(--line); }
+  .project-meta{
+    font-family: var(--font-mono); font-size:0.76rem; color: var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;
+  }
+  .project-title{ font-size: clamp(1.3rem,2.4vw,1.7rem); margin-bottom:10px; }
+  .project-tagline{ color: var(--amber); font-size:0.98rem; margin-bottom:16px; font-family: var(--font-mono); }
+  .project-desc{ color: var(--text-lo); font-size:0.98rem; max-width:52ch; }
+  .project-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+  .tag{
+    font-family: var(--font-mono); font-size:0.75rem; color: var(--text-lo);
+    border:1px solid var(--line); border-radius:4px; padding:4px 9px;
+  }
+  .project-link{
+    display:inline-flex; align-items:center; gap:8px; margin-top:22px;
+    font-family: var(--font-mono); font-size:0.86rem; color: var(--text-hi);
+    border-bottom: 1px solid var(--line); padding-bottom:3px;
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .project-link:hover{ color: var(--amber); border-color: var(--amber); }
+  .project-diagram{ width:100%; }
+  .project-diagram svg{ width:100%; height:auto; display:block; }
+  .diag-box{ fill: var(--surface); stroke: var(--line); }
+  .diag-box.active{ stroke: var(--amber-dim); }
+  .diag-text{ font-family: var(--font-mono); font-size:11px; fill: var(--text-lo); }
+  .diag-text.hi{ fill: var(--amber); }
+  .diag-line{ stroke: var(--line); stroke-width:1.5; fill:none; }
+  .diag-line.hi{ stroke: var(--amber-dim); }
+  @media (max-width: 800px){
+    .project{ grid-template-columns: 1fr; }
+    .project-diagram{ order:-1; }
+  }
+
+  /* ---------- NOTES / TIMELINE ---------- */
+  .timeline{ border-left: 1px solid var(--line); }
+  .tl-item{ position:relative; padding: 6px 0 34px 32px; }
+  .tl-item::before{
+    content:""; position:absolute; left:-4.5px; top:9px;
+    width:8px; height:8px; border-radius:50%;
+    background: var(--void); border: 2px solid var(--amber);
+  }
+  .tl-date{
+    font-family: var(--font-mono); font-size:0.76rem; color: var(--amber);
+    text-transform: uppercase; letter-spacing:0.05em; margin-bottom:8px;
+  }
+  .tl-title{ font-size:1.05rem; color: var(--text-hi); margin-bottom:6px; font-weight:600; }
+  .tl-desc{ color: var(--text-lo); font-size:0.94rem; max-width:60ch; }
+
+  /* ---------- TOOLKIT ---------- */
+  .tool-row{
+    display:grid; grid-template-columns: 150px 1fr; gap:20px;
+    padding: 18px 0; border-top:1px solid var(--line);
+    align-items:baseline;
+  }
+  .tool-row:last-child{ border-bottom:1px solid var(--line); }
+  .tool-label{
+    font-family: var(--font-mono); font-size:0.82rem; color: var(--text-dim);
+    text-transform:uppercase; letter-spacing:0.06em;
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-family: var(--font-mono); font-size:0.82rem; color: var(--text-hi);
+    background: var(--surface); border:1px solid var(--line);
+    border-radius:5px; padding:6px 11px;
+  }
+  @media (max-width: 640px){
+    .tool-row{ grid-template-columns: 1fr; gap:10px; }
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact-headline{
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.2vw, 3rem);
+    max-width: 16ch; line-height:1.15;
+    margin-bottom: 40px;
+  }
+  .contact-links{ display:flex; flex-direction:column; gap:22px; margin-bottom:44px; }
+  .contact-row{
+    display:flex; align-items:center; gap:16px;
+    color: var(--text-hi);
+    transition: color .2s ease;
+    width: fit-content;
+  }
+  .contact-row:hover{ color: var(--amber); }
+  .c-icon{
+    width:24px; height:24px; flex-shrink:0;
+    color: var(--text-lo);
+    transition: color .2s ease;
+  }
+  .c-icon svg{ width:100%; height:100%; display:block; fill: currentColor; }
+  .contact-row:hover .c-icon{ color: var(--amber); }
+  .contact-value{
+    font-size:1.05rem; border-bottom:1px solid transparent;
+    transition: border-color .2s ease;
+  }
+  .contact-row:hover .contact-value{ border-color: var(--amber); }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding: 28px var(--edge-pad) 40px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-family: var(--font-mono); font-size:0.78rem; color: var(--text-dim);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button type="button" class="nav-logo" data-scroll="hero">RS</button>
+  <div class="nav-links">
+    <button type="button" data-scroll="about">About</button>
+    <button type="button" data-scroll="work">Work</button>
+    <button type="button" data-scroll="notes">Notes</button>
+    <button type="button" data-scroll="toolkit">Toolkit</button>
+    <button type="button" data-scroll="contact">Contact</button>
+  </div>
+  <div class="nav-status"><span class="dot"></span><span class="label">Open to work</span></div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<section id="hero" class="hero">
+  <div class="hero-graph" aria-hidden="true">
+    <svg viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+      <g class="edges">
+        <path class="graph-edge" d="M60,260 C110,220 140,180 180,150" />
+        <path class="graph-edge" d="M180,150 C220,110 270,95 320,90" />
+        <path class="graph-edge" d="M180,150 C220,190 270,230 320,260" />
+        <path class="graph-edge" d="M60,260 C110,310 140,350 180,380" />
+        <path class="graph-edge" d="M180,380 C230,340 270,300 320,260" />
+        <path class="graph-edge" d="M320,90 C360,140 350,210 320,260" />
+        <path class="graph-edge" d="M320,260 C370,240 420,210 460,180" />
+        <path class="graph-edge" d="M460,180 C480,220 500,270 520,320" />
+        <path class="graph-edge loop" d="M340,300 C300,360 300,420 330,425 C365,430 365,380 345,340" />
+      </g>
+      <g class="graph-node">
+        <circle cx="60" cy="260" r="5.5"/>
+        <text x="60" y="285">query</text>
+      </g>
+      <g class="graph-node active pulse">
+        <circle cx="180" cy="150" r="5.5"/>
+        <text x="180" y="135">router</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="180" cy="380" r="5.5"/>
+        <text x="180" y="405">retriever</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="320" cy="90" r="5.5"/>
+        <text x="320" y="75">research</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="320" cy="260" r="5.5"/>
+        <text x="320" y="245">writer</text>
+      </g>
+      <g class="graph-node active pulse">
+        <circle cx="330" cy="425" r="5.5"/>
+        <text x="330" y="450">critic</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="460" cy="180" r="5.5"/>
+        <text x="460" y="165">human</text>
+      </g>
+      <g class="graph-node">
+        <circle cx="520" cy="320" r="5.5"/>
+        <text x="520" y="345">output</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <h1 class="hero-headline">Software engineer focused on AI and backend systems.<span class="cursor-blink">_</span></h1>
+    <p class="hero-sub">I'm Rahul Singh — an engineering student at DTU. I build agent pipelines, retrieval systems, and the occasional robot.</p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary" data-scroll="work">View work →</button>
+      <a href="resume.pdf" class="btn btn-ghost" download>Résumé ↓</a>
+    </div>
+  </div>
+
+  <div class="scroll-cue"><span class="line"></span> scroll</div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow reveal">// About</span>
+    <div class="about-grid">
+      <p class="about-bio reveal">
+        I'm an <strong>Engineering Physics</strong> student at Delhi Technological University, minoring in Computer Science,
+        with a growing focus on <strong>agentic AI systems</strong> and backend architecture. I like building things that reason —
+        multi-agent pipelines that route, critique, and revise their own output; retrieval systems that know when
+        <em>not</em> to retrieve. Before that, I was debugging perception stacks for an unmanned ground vehicle,
+        which is where I learned that most bugs live in the seams between components, not inside them.
+      </p>
+      <div class="facts reveal">
+        <div class="fact">
+          <div class="fact-label">Based</div>
+          <div class="fact-value">Delhi, India</div>
+        </div>
+        <div class="fact">
+          <div class="fact-label">Studying</div>
+          <div class="fact-value">B.Tech Engineering Physics + CS Minor, DTU · 2024–2028</div>
+        </div>
+        <div class="fact">
+          <div class="fact-label">Focus</div>
+          <div class="fact-value">Agentic systems, RAG, backend</div>
+        </div>
+        <div class="fact">
+          <div class="fact-label">Recent</div>
+          <div class="fact-value">Edge AI Summer School — KTH Royal Institute of Technology, Stockholm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORK ================= -->
+<section id="work">
+  <div class="wrap">
+    <span class="eyebrow reveal">// Selected Work</span>
+
+    <div class="project reveal">
+      <div class="project-info">
+        <div class="project-meta">Jan – Feb 2026</div>
+        <h3 class="project-title">Multi-Agent Orchestration System</h3>
+        <p class="project-tagline">Seven agents, two pipelines, one human in the loop.</p>
+        <p class="project-desc">
+          A multi-agent framework built on LangGraph running two independent pipelines — a research
+          assistant and a resume-matcher — across seven specialized agents. A human-in-the-loop
+          checkpoint pauses execution mid-run for review before downstream agents act, and a Critic
+          agent can send work back to the Writer for up to two rounds of self-correction. Every step
+          streams its timing and output to a trace log for debugging and observability.
+        </p>
+        <div class="project-tags">
+          <span class="tag">Python</span><span class="tag">LangGraph</span>
+          <span class="tag">Claude API</span><span class="tag">Pytest</span>
+        </div>
+        <a class="project-link" href="https://github.com/rahulsingh-17/Multi-agent-orchestration-system" target="_blank" rel="noopener">View on GitHub →</a>
+      </div>
+      <div class="project-diagram">
+        <svg viewBox="0 0 520 190" xmlns="http://www.w3.org/2000/svg">
+          <path class="diag-line" d="M60,95 H120" />
+          <path class="diag-line" d="M170,95 C190,70 210,55 240,45" />
+          <path class="diag-line" d="M170,95 C190,120 210,135 240,145" />
+          <path class="diag-line" d="M290,45 C320,60 330,80 330,95" />
+          <path class="diag-line" d="M290,145 C320,130 330,110 330,95" />
+          <path class="diag-line hi" d="M330,95 C300,60 300,180 335,175 C365,170 365,120 360,105" />
+          <path class="diag-line" d="M380,95 H430" />
+          <rect class="diag-box" x="10" y="78" width="50" height="34" rx="6"/>
+          <text class="diag-text" x="35" y="99" text-anchor="middle">in</text>
+          <rect class="diag-box active" x="120" y="78" width="50" height="34" rx="6"/>
+          <text class="diag-text hi" x="145" y="99" text-anchor="middle">route</text>
+          <rect class="diag-box" x="240" y="28" width="50" height="34" rx="6"/>
+          <text class="diag-text" x="265" y="49" text-anchor="middle">research</text>
+          <rect class="diag-box" x="240" y="128" width="50" height="34" rx="6"/>
+          <text class="diag-text" x="265" y="149" text-anchor="middle">resume</text>
+          <rect class="diag-box" x="330" y="78" width="50" height="34" rx="6"/>
+          <text class="diag-text" x="355" y="99" text-anchor="middle">writer</text>
+          <rect class="diag-box active" x="330" y="158" width="55" height="30" rx="6"/>
+          <text class="diag-text hi" x="357" y="177" text-anchor="middle" font-size="10">critic</text>
+          <rect class="diag-box" x="430" y="78" width="60" height="34" rx="6"/>
+          <text class="diag-text" x="460" y="99" text-anchor="middle">output</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="project reveal">
+      <div class="project-info">
+        <div class="project-meta">Mar – May 2026</div>
+        <h3 class="project-title">Adaptive-RAG Chatbot</h3>
+        <p class="project-tagline">Retrieves only when it actually needs to.</p>
+        <p class="project-desc">
+          A chatbot that routes every query through a 3-way decision — pull from a vector store, answer
+          directly, or search the live web — skipping retrieval entirely when it isn't needed. A grading
+          step checks whether retrieved documents are actually relevant and rewrites the query if not,
+          capped at two attempts to keep latency and API cost in check. Backed by a 17-test suite with
+          fully mocked LLM calls for deterministic, zero-cost CI.
+        </p>
+        <div class="project-tags">
+          <span class="tag">Python</span><span class="tag">LangGraph</span>
+          <span class="tag">FastAPI</span><span class="tag">OpenAI API</span><span class="tag">FAISS</span>
+        </div>
+        <a class="project-link" href="https://github.com/rahulsingh-17/Adaptive-RAG-Chatbot" target="_blank" rel="noopener">View on GitHub →</a>
+      </div>
+      <div class="project-diagram">
+        <svg viewBox="0 0 520 190" xmlns="http://www.w3.org/2000/svg">
+          <path class="diag-line" d="M60,95 H120" />
+          <path class="diag-line" d="M170,95 C190,55 205,35 230,25" />
+          <path class="diag-line" d="M170,95 H230" />
+          <path class="diag-line" d="M170,95 C190,135 205,155 230,165" />
+          <path class="diag-line" d="M300,25 C330,45 340,70 340,95" />
+          <path class="diag-line" d="M300,95 H340" />
+          <path class="diag-line" d="M300,165 C330,145 340,120 340,95" />
+          <path class="diag-line hi" d="M390,95 C410,95 415,60 400,40 C385,22 350,15 320,15" />
+          <path class="diag-line" d="M390,95 H440" />
+          <rect class="diag-box" x="10" y="78" width="50" height="34" rx="6"/>
+          <text class="diag-text" x="35" y="99" text-anchor="middle">query</text>
+          <rect class="diag-box active" x="120" y="78" width="50" height="34" rx="6"/>
+          <text class="diag-text hi" x="145" y="99" text-anchor="middle">route</text>
+          <rect class="diag-box" x="230" y="8" width="70" height="30" rx="6"/>
+          <text class="diag-text" x="265" y="27" text-anchor="middle" font-size="9.5">vector</text>
+          <rect class="diag-box" x="230" y="78" width="70" height="34" rx="6"/>
+          <text class="diag-text" x="265" y="99" text-anchor="middle" font-size="9.5">direct llm</text>
+          <rect class="diag-box" x="230" y="150" width="70" height="30" rx="6"/>
+          <text class="diag-text" x="265" y="169" text-anchor="middle" font-size="9.5">web</text>
+          <rect class="diag-box active" x="340" y="78" width="50" height="34" rx="6"/>
+          <text class="diag-text hi" x="365" y="99" text-anchor="middle" font-size="10">grade</text>
+          <rect class="diag-box" x="440" y="78" width="60" height="34" rx="6"/>
+          <text class="diag-text" x="470" y="99" text-anchor="middle">answer</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIELD NOTES ================= -->
+<section id="notes">
+  <div class="wrap">
+    <span class="eyebrow reveal">// Field Notes</span>
+    <div class="timeline reveal">
+      <div class="tl-item">
+        <div class="tl-date">Sep 2024 – Sep 2025</div>
+        <div class="tl-title">Software Team Member — DTU Robotics (Unmanned Ground Vehicle)</div>
+        <div class="tl-desc">
+          Worked on the perception and autonomy stack in ROS2 — debugging nodes and applying
+          sensor-fusion techniques for motion control on constrained embedded hardware. The vehicle
+          competed at IGVC 2025, Oakland University, USA.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">2026</div>
+        <div class="tl-title">Edge AI Summer School — KTH Royal Institute of Technology</div>
+        <div class="tl-desc">
+          Selected for a 4-day intensive program on Edge AI in Stockholm, Sweden.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Ongoing</div>
+        <div class="tl-title">100+ DSA problems solved on LeetCode</div>
+        <div class="tl-desc">
+          Steady practice on data structures and algorithms alongside coursework and projects.
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Learning</div>
+        <div class="tl-title">Machine Learning Specialization &amp; Crash Course</div>
+        <div class="tl-desc">
+          DeepLearning.AI / Coursera, and Google's ML Crash Course.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLKIT ================= -->
+<section id="toolkit">
+  <div class="wrap">
+    <span class="eyebrow reveal">// Toolkit</span>
+    <div class="reveal">
+      <div class="tool-row">
+        <div class="tool-label">Languages</div>
+        <div class="chips">
+          <span class="chip">Python</span><span class="chip">C</span><span class="chip">C++</span>
+          <span class="chip">SQL</span><span class="chip">JavaScript</span><span class="chip">MATLAB</span>
+        </div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-label">Gen AI</div>
+        <div class="chips">
+          <span class="chip">LangChain</span><span class="chip">LangGraph</span>
+          <span class="chip">RAG</span><span class="chip">Agentic AI</span>
+        </div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-label">Frameworks</div>
+        <div class="chips">
+          <span class="chip">MySQL</span><span class="chip">Git</span><span class="chip">GitHub</span>
+          <span class="chip">TensorFlow</span><span class="chip">Keras</span><span class="chip">ROS2</span>
+          <span class="chip">Flask</span><span class="chip">FastAPI</span><span class="chip">Docker</span>
+          <span class="chip">Jupyter</span>
+        </div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-label">Libraries</div>
+        <div class="chips">
+          <span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Matplotlib</span>
+          <span class="chip">Scikit-learn</span><span class="chip">OpenCV</span>
+        </div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-label">Core CS</div>
+        <div class="chips">
+          <span class="chip">Operating Systems</span><span class="chip">Networks</span>
+          <span class="chip">DBMS</span><span class="chip">DSA</span><span class="chip">OOP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact">
+  <div class="wrap">
+    <span class="eyebrow reveal">// Contact</span>
+    <h2 class="contact-headline reveal">Open to backend &amp; AI engineering roles.</h2>
+    <div class="contact-links reveal">
+      <a class="contact-row" href="mailto:rahulsinghbhardwaj7@gmail.com">
+        <span class="c-icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg></span>
+        <span class="contact-value">rahulsinghbhardwaj7@gmail.com</span>
+      </a>
+      <a class="contact-row" href="https://github.com/rahulsingh-17" target="_blank" rel="noopener">
+        <span class="c-icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
+        <span class="contact-value">github.com/rahulsingh-17</span>
+      </a>
+      <a class="contact-row" href="https://www.linkedin.com/in/rahul-singh017" target="_blank" rel="noopener">
+        <span class="c-icon" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="7" r="2.6"/><circle cx="12" cy="18" r="2.6"/><path d="M6 9.4 11 16M18 9.4 13 16M8 7h8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>
+        <span class="contact-value">linkedin.com/in/rahul-singh017</span>
+      </a>
+    </div>
+    <a href="resume.pdf" class="btn btn-primary reveal" download>Download Résumé ↓</a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Rahul Singh.</span>
+  <span>Built section by section, agent by agent.</span>
+</footer>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // In-page navigation: scroll via JS rather than relying on href="#..."
+  document.querySelectorAll('[data-scroll]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var target = document.getElementById(el.getAttribute('data-scroll'));
+      if(target){
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Scroll reveal
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('is-visible'); });
+  }
+
+  // Hero graph draw-in
+  var edges = document.querySelectorAll('.hero-graph .graph-edge');
+  if(reduced){
+    edges.forEach(function(p){ p.style.strokeDasharray = 'none'; });
+  } else {
+    edges.forEach(function(path, i){
+      var len = path.getTotalLength();
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      path.style.transition = 'stroke-dashoffset 1.1s ease';
+      path.getBoundingClientRect(); // force reflow
+      setTimeout(function(){ path.style.strokeDashoffset = '0'; }, 150 + i * 90);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
